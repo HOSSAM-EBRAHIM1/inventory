@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Warehouse v2.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+    <style>
+        @import url('https://googleapis.com');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+        .product-card { transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease; }
+        .product-card:hover { transform: translateY(-8px); }
+    </style>
+</head>
+<body class="pb-20">
+<!-- Premium Navbar -->
+<nav class="sticky top-0 z-50 w-full px-6 py-4">
+    <div class="mw-full mx-auto">
+        <div class="relative group">
+            <!-- Background Layer: Glassmorphism Effect -->
+            <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-3xl blur opacity-10 group-hover:opacity-20 transition duration-1000"></div>
+            
+            <div class="relative flex items-center justify-between px-8 py-4 bg-white/80 backdrop-blur-xl border border-white/20 rounded-3xl shadow-[0_8px_32px_0_rgba(31,38,135,0.07)]">
+                
+                <!-- Logo Section -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center shadow-lg shadow-slate-200">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="text-lg font-800 text-slate-900 tracking-tight block leading-none">STOCK</span>
+                        <span class="text-[10px] font-bold text-blue-600 uppercase tracking-[0.3em]">Master Pro</span>
+                    </div>
+                </div>
+
+                <!-- Right Side: Status or Search -->
+                <div class="flex items-center gap-6">
+                    <div class="hidden md:flex items-center gap-2 px-4 py-2 bg-slate-50 rounded-xl border border-slate-100">
+                        <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">System Live</span>
+                    </div>
+                    
+                    <button class="p-2 hover:bg-slate-50 rounded-xl transition-colors relative">
+                         <svg class="w-6 h-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                         <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+    <!-- Header Stats -->
+    <div class="max-w-6xl mx-auto px-6 pt-10 flex justify-between items-end">
+        <div>
+            <h1 class="text-3xl font-800 text-slate-900 tracking-tight">Quantity of Products</h1>
+            <p class="text-slate-500 text-sm">Real-time inventory overview</p>
+        </div>
+        <div id="stats" class="text-right hidden sm:block">
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Total Items</span>
+            <p id="totalCount" class="text-2xl font-800 text-blue-600">0</p>
+        </div>
+    </div>
+
+    <!-- Input Form Card -->
+    <div class="flex justify-center p-6">
+        <div class="w-full max-w-xl bg-white rounded-[2.5rem] shadow-[0_20px_50px_rgba(0,0,0,0.04)] border border-slate-100 overflow-hidden">
+            <div class="p-8 sm:p-10 space-y-6">
+                <div class="space-y-2">
+                    <label class="text-[11px] font-bold text-slate-400 uppercase ml-1 tracking-widest">Product Details</label>
+                    <input type="text" id="productName" placeholder="What's the product name?" 
+                           class="w-full p-4 bg-slate-50 rounded-2xl outline-none focus:ring-4 focus:ring-blue-500/5 focus:bg-white border-2 border-transparent focus:border-blue-100 transition-all text-slate-700 font-semibold">
+                </div>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[11px] font-bold text-slate-400 uppercase ml-1 tracking-widest">Quantity</label>
+                        <input type="number" id="productQty" placeholder="00" 
+                               class="w-full p-4 bg-slate-50 rounded-2xl outline-none focus:ring-4 focus:ring-blue-500/5 focus:bg-white border-2 border-transparent focus:border-blue-100 transition-all font-mono font-bold">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[11px] font-bold text-slate-400 uppercase ml-1 tracking-widest">Unit Price ($)</label>
+                        <input type="number" id="productPrice" placeholder="0.00" 
+                               class="w-full p-4 bg-slate-50 rounded-2xl outline-none focus:ring-4 focus:ring-blue-500/5 focus:bg-white border-2 border-transparent focus:border-blue-100 transition-all font-mono font-bold text-blue-600">
+                    </div>
+                </div>
+                <button id="addBtn" class="w-full bg-slate-900 text-white py-5 rounded-2xl font-bold text-sm hover:bg-blue-600 shadow-xl shadow-slate-200 transition-all active:scale-[0.98]">
+                    <span id="btnText">Deploy to Inventory</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="max-w-xl mx-auto px-6 mb-12">
+        <div class="relative group">
+            <input type="text" id="search" oninput="searchData(this.value)" placeholder="Quick find product..." 
+                   class="w-full p-5 pl-14 rounded-2xl bg-white border border-slate-100 shadow-sm outline-none focus:ring-4 focus:ring-blue-500/5 transition-all">
+            <span class="absolute left-6 top-5 transition-transform group-focus-within:scale-110"><i class="fa-solid fa-magnifying-glass fa-beat-fade"></i></span>
+        </div>
+    </div>
+
+    <!-- Inventory Grid -->
+    <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 px-6 max-w-6xl mx-auto"></div>
+
+    <script>
+        let arrayOfData = JSON.parse(localStorage.getItem('premiumStock')) || [];
+        let editId = null;
+
+        const inputs = {
+            name: document.getElementById('productName'),
+            qty: document.getElementById('productQty'),
+            price: document.getElementById('productPrice'),
+            btn: document.getElementById('addBtn'),
+            btnText: document.getElementById('btnText'),
+            grid: document.getElementById('inventory-grid'),
+            total: document.getElementById('totalCount')
+        };
+
+        // Initial render
+        render(arrayOfData);
+
+        inputs.btn.addEventListener('click', () => {
+            if (!inputs.name.value || !inputs.qty.value || !inputs.price.value) return;
+
+            if (editId === null) {
+                arrayOfData.push({ id: Date.now(), name: inputs.name.value, qty: inputs.qty.value, price: inputs.price.value });
+            } else {
+                let idx = arrayOfData.findIndex(p => p.id === editId);
+                arrayOfData[idx] = { id: editId, name: inputs.name.value, qty: inputs.qty.value, price: inputs.price.value };
+                resetUI();
+            }
+
+            sync();
+            clear();
+        });
+
+        function render(data) {
+            inputs.grid.innerHTML = data.map(p => `
+                <div class="product-card bg-white rounded-[2.5rem] p-8 border border-slate-50 shadow-[0_10px_30px_rgba(0,0,0,0.02)] group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center group-hover:bg-bclack-600 transition-colors duration-300">
+                        <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        </div>
+                        <div class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest ${p.qty < 5 ? 'bg-red-50 text-red-500' : 'bg-emerald-50 text-emerald-600'}">
+                            ${p.qty < 5 ? 'Low Stock' : 'Optimal'}
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 mb-2 truncate capitalize">${p.name}</h3>
+                    <p class="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em] mb-6">SKU: ${p.id.toString().slice(-6)}</p>
+                    
+                    <div class="flex justify-between items-center py-5 border-y border-slate-50 mb-6">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-300 uppercase">Available</p>
+                            <p class="text-lg font-bold text-slate-700">${p.qty}</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-[10px] font-bold text-slate-300 uppercase">Unit Price</p>
+                            <p class="text-lg font-bold text-blue-600">$${Number(p.price).toLocaleString()}</p>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <button onclick="editItem(${p.id})" class="flex-[2] bg-slate-900 text-white py-4 rounded-2xl font-bold text-xs hover:bg-blue-600 transition-all shadow-lg shadow-slate-100">Modify</button>
+                        <button onclick="deleteItem(${p.id})" class="flex-1 bg-red-50 text-red-500 py-4 rounded-2xl font-bold text-xs hover:bg-red-500 hover:text-white transition-all flex items-center justify-center">
+                           Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('') || `<div class="col-span-full text-center py-20 text-slate-300 font-semibold uppercase tracking-widest text-sm">Warehouse Empty</div>`;
+            inputs.total.innerText = arrayOfData.length;
+        }
+
+        function deleteItem(id) {
+            arrayOfData = arrayOfData.filter(p => p.id !== id);
+            sync();
+        }
+
+        function editItem(id) {
+            let p = arrayOfData.find(i => i.id === id);
+            inputs.name.value = p.name;
+            inputs.qty.value = p.qty;
+            inputs.price.value = p.price;
+            editId = id;
+            inputs.btnText.innerText = "Update Product Strategy";
+            inputs.btn.classList.replace('bg-slate-900', 'bg-blue-600');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function searchData(v) {
+            render(arrayOfData.filter(p => p.name.toLowerCase().includes(v.toLowerCase())));
+        }
+
+        function sync() {
+            localStorage.setItem('premiumStock', JSON.stringify(arrayOfData));
+            render(arrayOfData);
+        }
+
+        function resetUI() {
+            editId = null;
+            inputs.btnText.innerText = "Deploy to Inventory";
+            inputs.btn.classList.replace('bg-blue-600', 'bg-slate-900');
+        }
+
+        function clear() {
+            inputs.name.value = inputs.qty.value = inputs.price.value = "";
+        }
+    </script>
+</body>
+</html>
